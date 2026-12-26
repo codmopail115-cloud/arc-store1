@@ -523,6 +523,17 @@
           <input id="discord-user" class="input" type="text" maxlength="80" placeholder="مثال: @username">
         </div>
 
+        <div class="field-group">
+          <label for="sender-iban">الآيبان اللي حوّلت منه</label>
+          <input id="sender-iban" class="input" type="text" dir="ltr" maxlength="34" placeholder="SA00 0000 0000 0000 0000 0000" autocomplete="off">
+          <div id="sender-error" role="alert" style="color:#ff8e9e; font-size:13px"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="proof-file">صورة إيصال التحويل (مطلوبة)</label>
+          <input id="proof-file" class="input" type="file" accept="image/*">
+        </div>
+
         <div class="status" id="checkout-status"></div>
 
         <div class="modal-actions">
@@ -536,6 +547,7 @@
           <button id="copy-receipt" class="btn btn-add" type="button" style="flex:1">نسخ نص الطلب</button>
           <button id="download-receipt" class="btn btn-buy" type="button" style="flex:1">تحميل إيصال TXT</button>
         </div>
+        <button id="share-order" class="btn btn-buy" type="button" style="width:100%; margin-top:8px" hidden>إعادة إرسال الطلب</button>
         <div class="status" id="receipt-status"></div>
       </div>
     </div>
@@ -735,6 +747,18 @@
       const sub = lines.reduce((s, x) => s + x.lineHalala, 0);
       const disc = Math.round(sub * discountRate);
       const total = sub - disc;
+      const senderInput = document.getElementById('sender-iban');
+      const sender = senderInput.value
+        .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/\s/g, '')
+        .toUpperCase();
+      const senderError = document.getElementById('sender-error');
+      if (!/^SA\d{22}$/.test(sender)) {
+        senderError.textContent = 'اكتب آيبان صحيح: SA وبعدها 22 رقم.';
+        senderInput.focus();
+        return;
+      }
+      senderError.textContent = '';
       const orderId = 'ARC-' + Math.floor(100000 + Math.random() * 900000);
       const method = document.getElementById('payment-method').value;
       const user = document.getElementById('discord-user').value.trim() || 'غير محدد';
@@ -744,6 +768,7 @@
         `العميل: ${user}`,
         `طريقة الدفع: ${method}`,
         ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: محمد القيسي', 'الآيبان: SA24 7800 0000 0012 8329 8538'] : []),
+        `آيبان المحوِّل: ${sender}`,
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
         `الإجمالي: ${fmt(total)}`
@@ -765,7 +790,7 @@
       const st = document.getElementById('receipt-status');
       try {
         await navigator.clipboard.writeText(lastReceipt);
-        st.textContent = 'تم نسخ نص الطلب، أرسله في الديسكورد.';
+        st.textContent = 'تم نسخ نص الطلب.';
       } catch (_) {
         st.textContent = 'انسخ النص يدويًا من الإيصال أعلاه.';
       }
@@ -800,6 +825,61 @@
         btn.textContent = 'انسخ الرقم يدويًا';
       }
     });
+
+    const senderField = document.getElementById('sender-iban');
+    const confirmBtn = document.getElementById('confirm-order');
+    const proofInput = document.getElementById('proof-file');
+    const lockConfirm = () => {
+      const v = senderField.value
+        .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/\s/g, '')
+        .toUpperCase();
+      confirmBtn.disabled = !/^SA\d{22}$/.test(v) || !proofInput.files.length;
+      confirmBtn.style.opacity = confirmBtn.disabled ? '0.45' : '';
+    };
+    senderField.addEventListener('input', lockConfirm);
+    proofInput.addEventListener('change', lockConfirm);
+    lockConfirm();
+
+    // كل طلب جديد يحتاج صورة تحويل جديدة
+    document.getElementById('close-modal').addEventListener('click', () => {
+      proofInput.value = '';
+      lockConfirm();
+    });
+
+    const WEBHOOK_URL = 'https://discord.com/api/webhooks/1585553421400805397/TOoWzmiYx9BKGBYuhG5rb8Vxj3x6kFQgOMRdmRP-eK-lpylzHmun6I7_M7qgLbpeE3gT';
+    const retryBtn = document.getElementById('share-order');
+    let pendingOrder = null;
+
+    async function sendOrder() {
+      if (!pendingOrder) return;
+      const order = pendingOrder;
+      const st = document.getElementById('receipt-status');
+      retryBtn.hidden = true;
+      st.textContent = 'جاري إرسال طلبك...';
+      const form = new FormData();
+      form.append('payload_json', JSON.stringify({ content: order.text.slice(0, 2000), allowed_mentions: { parse: [] } }));
+      form.append('files[0]', order.file, order.file.name);
+      try {
+        const res = await fetch(WEBHOOK_URL, { method: 'POST', body: form });
+        if (!res.ok) throw new Error(res.status);
+        st.textContent = 'تم إرسال طلبك، وبنراجع التحويل.';
+        pendingOrder = null;
+      } catch (_) {
+        st.textContent = 'ما انرسل الطلب. اضغط إعادة الإرسال، أو انسخ النص وأرسله مع الصورة في الديسكورد.';
+        retryBtn.hidden = false;
+      }
+    }
+
+    // يشتغل بعد معالج التأكيد، فقط إذا طلع الإيصال
+    confirmBtn.addEventListener('click', () => {
+      if (document.getElementById('receipt-view').style.display !== 'block') return;
+      pendingOrder = { text: lastReceipt, file: proofInput.files[0] };
+      proofInput.value = '';
+      lockConfirm();
+      sendOrder();
+    });
+    retryBtn.addEventListener('click', sendOrder);
   </script>
 </body>
 </html>
