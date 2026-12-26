@@ -363,6 +363,7 @@
       font-size: 14px;
     }
 
+    .summary-box[hidden] { display: none; }
     .summary-line { display: flex; justify-content: space-between; gap: 8px; }
     .summary-total {
       border-top: 1px solid var(--card-border);
@@ -463,7 +464,6 @@
         <div class="filters" role="group" aria-label="تصفية المنتجات">
           <button class="chip" data-filter="all" aria-pressed="true">الكل</button>
           <button class="chip" data-filter="coins" aria-pressed="false">Coins</button>
-          <button class="chip" data-filter="choco" aria-pressed="false">Chocolate</button>
         </div>
       </div>
     </section>
@@ -503,14 +503,19 @@
         <div class="field-group">
           <label for="payment-method">طريقة الدفع</label>
           <select id="payment-method">
-            <option value="بوابة دفع آمنة (بطاقة / Apple Pay)">بوابة دفع آمنة (بطاقة / Apple Pay)</option>
             <option value="تحويل بنكي / محفظة">تحويل بنكي / محفظة</option>
-            <option value="تذكرة ديسكورد">تذكرة ديسكورد</option>
           </select>
         </div>
 
+        <div class="summary-box" id="iban-box" hidden>
+          <div>اسم صاحب الحساب: <b>محمد القيسي</b></div>
+          <div>رقم الآيبان للتحويل:</div>
+          <div><bdi dir="ltr" style="user-select:all; overflow-wrap:anywhere">SA24 7800 0000 0012 8329 8538</bdi></div>
+          <button id="copy-iban" class="btn btn-add" type="button" style="margin-top:8px">نسخ الآيبان</button>
+        </div>
+
         <div class="notice">
-          لأمانك: لا يُطلب إدخال رقم البطاقة أو CVV داخل الصفحة؛ يتم الدفع عبر بوابة الدفع أو تأكيد التذكرة في الديسكورد.
+          لأمانك: لا يُطلب إدخال رقم البطاقة أو CVV داخل الصفحة؛ الدفع بالتحويل البنكي.
         </div>
 
         <div class="field-group">
@@ -552,28 +557,9 @@
         <text x="80" y="111" text-anchor="middle" direction="ltr" fill="url(#a)" stroke="#fff" stroke-width=".8" font-family="Arial" font-weight="700" font-size="54">P</text>
       </svg>`;
 
-    const chocoSvg = `
-      <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Chocolate 10K">
-        <ellipse cx="80" cy="146" rx="62" ry="8" fill="#000" opacity=".45"/>
-        <text x="152" y="28" text-anchor="end" direction="ltr" fill="#fff" font-family="Arial" font-weight="700" font-size="23">10K</text>
-        <g transform="rotate(10 80 90)">
-          <rect x="43" y="39" width="76" height="100" rx="7" fill="url(#c)"/>
-          <rect x="49" y="45" width="18" height="20" rx="3" fill="url(#c)" stroke="#c48a63" stroke-opacity=".5"/>
-          <rect x="71" y="45" width="18" height="20" rx="3" fill="url(#c)" stroke="#c48a63" stroke-opacity=".5"/>
-          <rect x="93" y="45" width="18" height="20" rx="3" fill="url(#c)" stroke="#c48a63" stroke-opacity=".5"/>
-          <rect x="49" y="69" width="18" height="20" rx="3" fill="url(#c)" stroke="#c48a63" stroke-opacity=".5"/>
-          <rect x="71" y="69" width="18" height="20" rx="3" fill="url(#c)" stroke="#c48a63" stroke-opacity=".5"/>
-          <rect x="93" y="69" width="18" height="20" rx="3" fill="url(#c)" stroke="#c48a63" stroke-opacity=".5"/>
-          <rect x="41" y="92" width="80" height="49" rx="4" fill="#8d101c"/>
-          <rect x="41" y="92" width="80" height="7" fill="url(#g)"/>
-          <text x="81" y="126" text-anchor="middle" direction="ltr" fill="url(#g)" font-family="Georgia" font-size="17" letter-spacing="3">CHOCO</text>
-        </g>
-      </svg>`;
-
     const PRODUCTS = [
-      { id: 'coins-100k', name: 'P Coins (100K)', category: 'coins', tag: 'عملات', priceHalala: 10000, svg: coinSvg('100K') },
-      { id: 'coins-250k', name: 'P Coins (250K)', category: 'coins', tag: 'الأكثر طلبًا', priceHalala: 25000, svg: coinSvg('250K') },
-      { id: 'choco-10k',  name: 'Chocolate (10K)', category: 'choco', tag: 'شوكولاتة', priceHalala: 15000, svg: chocoSvg }
+      { id: 'coins-100k', name: 'P Coins (100K)', category: 'coins', tag: 'عملات', priceHalala: 3889, oldHalala: 10000, svg: coinSvg('100K') },
+      { id: 'coins-250k', name: 'P Coins (250K)', category: 'coins', tag: 'الأكثر طلبًا', priceHalala: 8889, oldHalala: 25000, svg: coinSvg('250K') }
     ];
 
     let filter = 'all';
@@ -637,7 +623,7 @@
             </div>
             <div class="meta">
               <div class="title"><bdi>${p.name}</bdi></div>
-              <div class="price"><bdi>${fmt(p.priceHalala)}</bdi></div>
+              <div class="price">${p.oldHalala ? `<del style="opacity:.55; font-size:.8em; margin-inline-end:8px"><bdi>${fmt(p.oldHalala)}</bdi></del>` : ''}<bdi>${fmt(p.priceHalala)}</bdi></div>
             </div>
             <div class="card-actions">
               ${addControl}
@@ -757,6 +743,7 @@
         `طلب جديد — ARC Store (${orderId})`,
         `العميل: ${user}`,
         `طريقة الدفع: ${method}`,
+        ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: محمد القيسي', 'الآيبان: SA24 7800 0000 0012 8329 8538'] : []),
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
         `الإجمالي: ${fmt(total)}`
@@ -797,6 +784,22 @@
 
     renderGrid();
     renderBar();
+
+    const paySelect = document.getElementById('payment-method');
+    const toggleIban = () => {
+      document.getElementById('iban-box').hidden = !paySelect.value.startsWith('تحويل');
+    };
+    paySelect.addEventListener('change', toggleIban);
+    toggleIban();
+    document.getElementById('copy-iban').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText('SA2478000000001283298538');
+        btn.textContent = 'تم النسخ';
+      } catch (_) {
+        btn.textContent = 'انسخ الرقم يدويًا';
+      }
+    });
   </script>
 </body>
 </html>
