@@ -784,7 +784,7 @@
       document.querySelector('.bottom-bar').classList.toggle('empty-cart', count === 0);
       const sum = cartSubtotal();
       document.getElementById('ticket-fill').style.width = Math.min(100, sum / 50) + '%';
-      document.getElementById('ticket-left').textContent = sum > 5000 ? 'تأهلت! أكمل طلبك ويوصلك الكود بعد التأكد من التحويل' : sum ? `باقي أكثر من ${((5000 - sum) / 100).toFixed(2)} ر.س وتفتح الكود` : 'لمرة وحدة، وكل شخص له كود خاص';
+      document.getElementById('ticket-left').textContent = sum > 5000 ? 'تأهلت! سجّل بقوقل وافتح الدفع، يطلع لك كودك' : sum ? `باقي أكثر من ${((5000 - sum) / 100).toFixed(2)} ر.س وتفتح الكود` : 'لمرة وحدة، وكل شخص له كود خاص';
       document.getElementById('items-summary').textContent = count === 1 ? 'عنصر واحد' : `${count} عناصر`;
       document.getElementById('total').textContent = fmt(cartSubtotal());
       document.getElementById('clear-btn').disabled = count === 0;
@@ -812,6 +812,7 @@
       document.getElementById('receipt-view').style.display = 'none';
       renderSummary();
       document.getElementById('modal').classList.add('open');
+      if (autoCoupon) autoCoupon();
     }
 
     function renderSummary() {
@@ -872,7 +873,7 @@
     document.getElementById('ticket').addEventListener('click', () => document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }));
 
     let couponCode = '';
-    let authToken = '', userEmail = '', lastTotal = 0, askCoupon = null;
+    let authToken = '', userEmail = '', lastTotal = 0, askCoupon = null, autoCoupon = null;
     document.getElementById('apply-promo').addEventListener('click', async () => {
       const code = document.getElementById('promo-input').value.trim().toUpperCase();
       const status = document.getElementById('checkout-status');
@@ -1240,6 +1241,23 @@
         out.textContent = data ? `كودك الخاص (خصم 30%): ${data}` : '';
       };
       askCoupon = async () => { await sb.rpc('request_coupon'); showCode(); };
+      autoCoupon = async () => {
+        const sum = getOrderLines().reduce((t, x) => t + x.lineHalala, 0);
+        if (sum <= 5000) return;
+        const note = document.getElementById('checkout-status');
+        if (!authToken) { note.textContent = 'سجّل بحساب قوقل ويطلع لك كود خصم 30%'; return; }
+        await sb.rpc('request_coupon');
+        const { data } = await sb.rpc('my_coupon');
+        if (!data) return;
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'btn btn-add';
+        copy.textContent = 'نسخ';
+        copy.style.marginInlineStart = '8px';
+        copy.onclick = () => navigator.clipboard.writeText(data).then(() => { copy.textContent = 'انتسخ'; });
+        note.style.color = '#ffe9a3';
+        note.replaceChildren(`كودك الخاص (خصم 30%): ${data}`, copy);
+      };
       sb.auth.onAuthStateChange((_, session) => {
         authToken = session?.access_token || '';
         userEmail = session?.user?.email || '';
