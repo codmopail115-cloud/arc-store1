@@ -1330,5 +1330,111 @@ body{padding-bottom:24px!important}
   });
 })();
 </script>
+<style>
+body{background:#1b1b1d!important;padding-bottom:110px!important}
+.mq{overflow:hidden;background:#7000ff;color:#fff;font-weight:700;white-space:nowrap;padding:10px 0;direction:ltr}
+.mq div{display:inline-block;animation:mq 18s linear infinite}
+.mq span{margin:0 28px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.sec{max-width:780px;margin:28px auto 0;padding:0 16px;text-align:center}
+.ttl{display:inline-block;margin:0 0 16px;padding:10px 34px;font-size:18px;background:linear-gradient(135deg,#51197a,#8665dc);color:#fff}
+.card{background:#1b1b1d!important;border:1px solid #8b3ff0!important;text-align:center}
+.card .btn{background:linear-gradient(135deg,#51197a,#8665dc);color:#fff}
+.card .btn-buy{background:#a35bff}
+.box{background:#000;border-radius:20px;padding:20px;margin-bottom:12px}
+.sec details{background:#000;border:2px solid #fff;border-radius:14px;padding:14px;margin-bottom:12px;text-align:start}
+.sec summary{cursor:pointer;font-weight:700}
+.nav{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;display:flex;border-radius:24px;background:linear-gradient(135deg,#51197a,#8665dc)}
+.nav button{flex:1;background:none;border:0;color:#fff;padding:16px 4px;font:600 13px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+body:has(.modal-backdrop.open) .nav{display:none}
+</style>
+<script>
+(function () {
+  const word = '<span>استخدم كود ARC10</span>'.repeat(6);
+  document.querySelector('header').insertAdjacentHTML('afterend', `<div class="mq"><div>${word}${word}</div></div>`);
+  document.getElementById('grid').insertAdjacentHTML('beforebegin', '<div style="text-align:center"><h2 class="ttl">منتجاتنا</h2></div>');
+  const q = (t, a) => `<details><summary>${t}</summary><p>${a}</p></details>`;
+  const info = document.createElement('div');
+  info.innerHTML = `<section class="sec"><h2 class="ttl">مميزاتنا</h2>
+    <div class="box"><b>التواصل</b><p>في تيك توك: <bdi>f2x7n0</bdi> أو <bdi>gexsev</bdi></p></div>
+    <div class="box"><b>الدفع</b><p>تحويل آيبان أو برق</p></div></section>
+    <section class="sec"><h2 class="ttl">الأسئلة الشائعة</h2>
+    ${q('كيف أدفع؟', 'حوّل بالآيبان أو برق، وارفع صورة التحويل من السلة.')}
+    ${q('طلبت، وش أسوي؟', 'ننتظر مراجعة التحويل. وتقدر تتواصل معنا في تيك توك.')}
+    ${q('فيه استرجاع؟', 'لا يوجد استرجاع لأي منتج.')}</section>`;
+  const foot = document.querySelector('footer');
+  foot ? foot.before(info) : document.body.append(info);
+  const nav = document.createElement('nav');
+  nav.className = 'nav';
+  nav.innerHTML = '<button type="button" data-n="home">الرئيسية</button><button type="button" data-n="shop">المنتجات</button><button type="button" data-n="cart">السلة</button><button type="button" data-n="search">البحث</button>';
+  document.body.append(nav);
+  nav.addEventListener('click', (e) => {
+    const n = e.target.dataset.n;
+    if (n === 'home') scrollTo({ top: 0, behavior: 'smooth' });
+    if (n === 'shop') document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+    if (n === 'cart') document.getElementById('cart-btn').click();
+    if (n === 'search') { const i = document.getElementById('search'); i.scrollIntoView({ block: 'center' }); i.focus(); }
+  });
+})();
+</script>
+<style>
+.ban{max-width:780px;margin:0 auto;padding:44px 16px;text-align:center;background:radial-gradient(circle at 50% 40%,#3d1478,#07010f 75%)}
+.ban b{display:block;font:400 54px Lalezar,sans-serif;color:#b48cff}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cats button{padding:34px 8px;border:1px solid #8b3ff0;border-radius:22px;background:linear-gradient(150deg,#2a1b4d,#100c20);color:#c9a9ff;font:700 16px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.up{position:fixed;z-index:24;left:14px;bottom:88px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#111;font-size:22px;cursor:pointer}
+body:has(.modal-backdrop.open) .up{display:none}
+</style>
+<script>
+(function () {
+  const mq = document.querySelector('.mq');
+  mq.insertAdjacentHTML('afterend', '<div class="ban"><b>ARC</b>مرحبا بكم في متجرنا<br><small>الدفع: تحويل آيبان أو برق</small></div>');
+  const names = { coins: 'قسم العملات', fruit: 'قسم الفواكه', upgrade: 'قسم التطويرات', all: 'جميع المنتجات' };
+  const sec = document.createElement('section');
+  sec.className = 'sec';
+  sec.innerHTML = '<h2 class="ttl">أقسامنا</h2><div class="cats">' + Object.entries(names).map(([k, v]) => `<button type="button" data-k="${k}">${v}</button>`).join('') + '</div>';
+  document.querySelector('.ban').after(sec);
+  sec.addEventListener('click', (e) => {
+    const k = e.target.dataset.k;
+    if (!k) return;
+    filter = k;
+    renderGrid();
+    document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });
+  });
+  const up = document.createElement('button');
+  up.type = 'button';
+  up.className = 'up';
+  up.textContent = '↑';
+  up.setAttribute('aria-label', 'للأعلى');
+  up.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.append(up);
+})();
+</script>
+<style>
+.ban{padding:0!important}
+.ban svg{display:block;width:100%;height:auto}
+.brand-mark{background:none!important;box-shadow:none!important}
+.wa{position:fixed;z-index:24;right:14px;bottom:88px;width:52px;height:52px;border-radius:50%;background:#25d366;display:grid;place-items:center}
+body:has(.modal-backdrop.open) .wa{display:none}
+</style>
+<script>
+(function () {
+  const grad = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c2ff"/><stop offset="1" stop-color="#6d1fe0"/></linearGradient>`;
+  const arc = '<path d="M8 50a24 24 0 0 1 48 0" fill="none" stroke-width="9" stroke-linecap="round"/><path d="M21 50a11 11 0 0 1 22 0" fill="none" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="10" r="4" fill="#d9c2ff" stroke="none"/>';
+  const mark = document.querySelector('.brand-mark');
+  if (mark) mark.innerHTML = `<svg viewBox="0 0 64 60" width="38" height="36"><defs>${grad('g1')}</defs><g stroke="url(#g1)">${arc}</g></svg>`;
+  document.querySelector('.ban').innerHTML = `<svg viewBox="0 0 780 360" role="img" aria-label="ARC، مرحبا بكم في متجرنا">
+    <defs>${grad('g2')}<radialGradient id="bg"><stop offset="0" stop-color="#3d1478"/><stop offset="1" stop-color="#07010f"/></radialGradient></defs>
+    <rect width="780" height="360" fill="url(#bg)"/>
+    <g fill="none" stroke="#8b3ff0" opacity=".25"><circle cx="390" cy="360" r="200"/><circle cx="390" cy="360" r="280"/><circle cx="390" cy="360" r="360"/></g>
+    <g transform="translate(294 14) scale(3)" stroke="url(#g2)">${arc}</g>
+    <text x="390" y="250" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="92" fill="url(#g2)">ARC</text>
+    <text x="390" y="300" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-size="34" font-weight="700" fill="#fff">مرحبا بكم في متجرنا</text>
+    <text x="390" y="340" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-size="22" fill="#c9a9ff">تحويل آيبان أو برق</text></svg>`;
+  document.body.insertAdjacentHTML('beforeend', '<a class="wa" href="https://wa.me/966558390845" target="_blank" rel="noopener" aria-label="واتساب"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M3 21l1.5-5A9 9 0 1 1 8 19.500z"/><path d="M9 8c-1 4 3 8 7 7l.5-2-2.500-1-1 1c-1.500-.5-2.500-1.500-3-3l1-1-1-2z"/></svg></a>');
+  const box = document.querySelector('.sec .box');
+  if (box) box.insertAdjacentHTML('beforeend', '<p>واتساب: <a style="color:#c9a9ff" href="https://wa.me/966558390845" target="_blank" rel="noopener"><bdi dir="ltr">0558390845</bdi></a></p>');
+})();
+</script>
 </body>
 </html>
