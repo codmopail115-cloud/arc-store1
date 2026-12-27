@@ -6,7 +6,7 @@
   <title>ARC Store — متجر ARC</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0c0d14;
@@ -440,6 +440,46 @@
     .rate-stars button { background: none; border: 0; padding: 4px 6px; cursor: pointer; font-size: 32px; line-height: 1; color: var(--muted); }
     .rate-stars button.on { color: #ffd166; }
     #rate-status { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .hero{position:relative;text-align:center;padding:18px 0 26px}
+    .fan{position:relative;height:190px;display:flex;justify-content:center;align-items:center}
+    .fan::before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(166,120,240,.5),transparent 68%)}
+    .fan img{position:relative;width:120px;height:120px;object-fit:contain;margin:0 -10px;filter:drop-shadow(0 14px 14px #0009);animation:float 5s ease-in-out infinite}
+    .fan img:nth-child(2){width:176px;height:176px;z-index:2;animation-delay:-1.6s}
+    .fan img:nth-child(1){rotate:9deg}.fan img:nth-child(3){rotate:-9deg;animation-delay:-3s}
+    @keyframes float{50%{translate:0 -10px}}
+    .hero h1{font:400 clamp(36px,10vw,62px)/1.3 Lalezar,sans-serif;margin:8px 0}
+    .hero p{margin:0 auto 16px;color:var(--muted);max-width:34ch;line-height:1.8}
+    .hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .hero-cta>*{border-radius:999px;padding:12px 22px;font:600 15px "IBM Plex Sans Arabic",sans-serif;text-decoration:none;cursor:pointer}
+    .hero-cta a{background:linear-gradient(135deg,#b48cff,#6b35c9);color:#fff;box-shadow:0 10px 30px #7a4ad680}
+    .hero-cta button{background:transparent;color:#ffe9a3;border:1.5px dashed #ffe9a3aa}
+    .steps{display:flex;gap:8px;list-style:none;padding:0;margin:22px 0 0;font-size:12.5px;counter-reset:s}
+    .steps li{flex:1;counter-increment:s;border-top:2px solid #a678f055;padding-top:8px}
+    .steps li::before{content:counter(s);display:block;font:400 22px Lalezar,sans-serif;color:var(--accent)}
+    .toolbar{scroll-margin-top:80px}
+    .toolbar h1,.reviews h2,.rate h2{font:400 26px Lalezar,sans-serif}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+    .card{padding:10px;gap:8px;border-radius:22px;background:linear-gradient(180deg,#1b1a2e,#10121c);min-width:0}
+    .thumb{aspect-ratio:1;padding:22px 8px 8px;background:radial-gradient(circle at 50% 55%,hsl(var(--h) 75% 55%/.5),#10111d 72%)}
+    .thumb img,.thumb svg{width:100%;height:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 10px #0008);transition:scale .25s}
+    .card:hover .thumb img,.card:hover .thumb svg{scale:1.08}
+    .tag{font-size:10px;inset-inline-end:8px;text-align:center}
+    .off{position:absolute;bottom:8px;inset-inline-end:8px;background:#ffe9a3;color:#2a1c00;font:400 15px Lalezar,sans-serif;border-radius:8px;padding:1px 8px}
+    .price{font:400 23px Lalezar,sans-serif;color:#ffe9a3}
+    .price del{display:block;font:400 12px "IBM Plex Sans Arabic",sans-serif;color:var(--muted)}
+    .card-actions{grid-template-columns:1fr;gap:6px;margin-top:auto}
+    .card-actions .btn-buy{order:-1;background:linear-gradient(135deg,#25a165,#17734a)}
+    .card-actions .btn-add{background:#ffffff12;color:var(--text)}
+    .card-actions .btn-add:hover{background:#ffffff22}
+    .bottom-bar.empty-cart{display:none}
+    @media (prefers-reduced-motion:reduce){.fan img{animation:none}}
+
+    .ticket{display:block;width:100%;margin-top:18px;padding:16px;border-radius:20px;border:2px dashed #ffe9a3;background:#ffe9a314;color:var(--text);font:600 15px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+    .ticket strong{display:block;font:400 40px Lalezar,sans-serif;color:#ffe9a3;filter:blur(8px);user-select:none;letter-spacing:4px}
+    .ticket i{display:block;height:8px;border-radius:9px;background:#ffffff18;margin:8px 0;overflow:hidden}
+    .ticket i b{display:block;height:100%;width:0;background:#ffe9a3;transition:width .4s}
+    .ticket small{color:#ffe9a3}
   </style>
 </head>
 <body>
@@ -480,7 +520,22 @@
   </header>
 
   <main class="wrap">
-    <section class="toolbar">
+    <section class="hero">
+      <div style="background:#ffffff12;border-radius:18px;padding:12px;margin-bottom:12px">
+        <p style="margin:0 0 8px;color:var(--text)">يمكنك التسجيل بحساب قوقل، ومع طلب فوق 50 ريال يصير لك كود خصم 30%</p>
+        <button type="button" class="btn" id="google-btn" style="background:#fff;color:#1f1f1f;width:100%" onclick="if(!window.supabase)this.textContent='تعذر تحميل التسجيل، حدّث الصفحة'">التسجيل بحساب قوقل</button>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+      <h1>قوّي حسابك<br>وخلّهم يسألون من وين</h1>
+      <p>عملات وفواكه وتطويرات بأسعار مخفّضة. اختر اللي تبيه وحوّل، وطلبك يوصلنا.</p>
+      <div class="hero-cta"><a href="#shop">اطلب الحين</a><button type="button" id="hero-code">انسخ كود الخصم ARC10</button></div>
+      
+      <p id="my-code" role="status" style="color:#ffe9a3;font-weight:700;user-select:all" hidden></p>
+      <button type="button" class="ticket" id="ticket">اطلب بأكثر من 50 ريال ويجيك كود خصم 30%<strong aria-hidden="true">ARC-••••30</strong><i><b id="ticket-fill"></b></i><small id="ticket-left">لمرة وحدة، وكل شخص له كود خاص</small></button>
+      <ol class="steps"><li>اختر باقتك</li><li>حوّل بنكي أو برق</li><li>ارفع الإيصال وأكّد</li></ol>
+    </section>
+
+    <section class="toolbar" id="shop">
       <div>
         <h1>المنتجات والباقات</h1>
         <p>أضف للسلة أو اضغط شراء لإتمام الطلب وتوليد إيصال جاهز للديسكورد.</p>
@@ -641,6 +696,8 @@
 
     let filter = 'all';
     let sold = {};
+    // طلبات سابقة قبل تشغيل العداد (حقيقية فقط)
+    const PAST = { 'coins-20k': 1, 'coins-50k': 2, 'coins-100k': 2, nebula: 1, divine: 1, astral: 1, jolly: 4, 'sugar-plum': 2, 'size-1000': 1, 'gravity-papaya': 7 };
     let lastItems = [];
     let query = '';
     let quantities = loadCart();
@@ -701,16 +758,17 @@
           : `<button type="button" class="btn btn-add" data-action="inc" data-idx="${i}">أضف للسلة</button>`;
 
         return `
-          <article class="card">
+          <article class="card" style="--h:${({coins:265,fruit:(i*47)%360,upgrade:40})[p.category]}">
             <div class="thumb">
               <span class="tag">${p.tag}</span>
               ${p.svg}
+              ${p.oldHalala ? `<span class="off">خصم ${Math.round((1 - p.priceHalala / p.oldHalala) * 100)}%</span>` : ''}
             </div>
             <div class="meta">
               <div class="title"><bdi>${p.name}</bdi></div>
               <div class="price">${p.oldHalala ? `<del style="opacity:.55; font-size:.8em; margin-inline-end:8px"><bdi>${fmt(p.oldHalala)}</bdi></del>` : ''}<bdi>${fmt(p.priceHalala)}</bdi></div>
             </div>
-            <div style="font-size:13px; opacity:.7; margin:6px 0">تم طلبه ${sold[p.id] || 0} مرة</div>
+            <div style="font-size:13px; opacity:.7; margin:6px 0">${(sold[p.id] || 0) + (PAST[p.id] || 0) ? `تم طلبه ${(sold[p.id] || 0) + (PAST[p.id] || 0)} مرة` : ''}</div>
             <div class="card-actions">
               ${addControl}
               <button type="button" class="btn btn-buy" data-action="buy" data-idx="${i}">شراء</button>
@@ -723,6 +781,10 @@
     function renderBar() {
       const count = cartCount();
       document.getElementById('count').textContent = count;
+      document.querySelector('.bottom-bar').classList.toggle('empty-cart', count === 0);
+      const sum = cartSubtotal();
+      document.getElementById('ticket-fill').style.width = Math.min(100, sum / 50) + '%';
+      document.getElementById('ticket-left').textContent = sum > 5000 ? 'تأهلت! أكمل طلبك ويوصلك الكود بعد التأكد من التحويل' : sum ? `باقي أكثر من ${((5000 - sum) / 100).toFixed(2)} ر.س وتفتح الكود` : 'لمرة وحدة، وكل شخص له كود خاص';
       document.getElementById('items-summary').textContent = count === 1 ? 'عنصر واحد' : `${count} عناصر`;
       document.getElementById('total').textContent = fmt(cartSubtotal());
       document.getElementById('clear-btn').disabled = count === 0;
@@ -742,6 +804,7 @@
     function openCheckout(singleIdx = null) {
       instantItem = singleIdx;
       discountRate = 0;
+      couponCode = '';
       document.getElementById('promo-input').value = '';
       document.getElementById('checkout-status').textContent = '';
       document.getElementById('receipt-status').textContent = '';
@@ -759,10 +822,16 @@
 
       document.getElementById('summary-box').innerHTML = `
         ${lines.map((x) => `<div class="summary-line"><span>${x.name} × ${x.qty}</span><b>${fmt(x.lineHalala)}</b></div>`).join('')}
-        ${disc > 0 ? `<div class="summary-line" style="color:#8ce6b8"><span>خصم ARC10</span><b>−${fmt(disc)}</b></div>` : ''}
+        ${disc > 0 ? `<div class="summary-line" style="color:#8ce6b8"><span>خصم ${couponCode || 'ARC10'}</span><b>−${fmt(disc)}</b></div>` : ''}
         <div class="summary-line summary-total"><span>الإجمالي</span><b>${fmt(total)}</b></div>
       `;
     }
+
+    document.getElementById('fan').innerHTML = ['nebula', 'sugar-plum', 'divine'].map((id) => PRODUCTS.find((p) => p.id === id).svg.replace(/alt="[^"]*"/, 'alt=""')).join('');
+    document.getElementById('hero-code').addEventListener('click', (e) => {
+      const b = e.currentTarget;
+      navigator.clipboard.writeText('ARC10').then(() => { b.textContent = 'انتسخ ARC10'; }).catch(() => { b.textContent = 'الكود: ARC10'; });
+    });
 
     document.getElementById('grid').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
@@ -800,10 +869,27 @@
       if (e.target.id === 'modal') e.currentTarget.classList.remove('open');
     });
 
-    document.getElementById('apply-promo').addEventListener('click', () => {
+    document.getElementById('ticket').addEventListener('click', () => document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }));
+
+    let couponCode = '';
+    let authToken = '', userEmail = '', lastTotal = 0, askCoupon = null;
+    document.getElementById('apply-promo').addEventListener('click', async () => {
       const code = document.getElementById('promo-input').value.trim().toUpperCase();
       const status = document.getElementById('checkout-status');
-      if (code === 'ARC10') {
+      couponCode = '';
+      let valid = false;
+      if (code.startsWith('VIP-')) {
+        try {
+          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/check_coupon', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(authToken && { Authorization: 'Bearer ' + authToken }) }, body: JSON.stringify({ p_code: code }) });
+          valid = r.ok && (await r.json()) === true;
+        } catch (_) {}
+      }
+      if (valid) {
+        couponCode = code;
+        discountRate = 0.30;
+        status.textContent = 'تم تطبيق خصم 30%.';
+        status.style.color = '#8ce6b8';
+      } else if (code === 'ARC10') {
         discountRate = 0.10;
         status.textContent = 'تم تطبيق خصم 10%.';
         status.style.color = '#8ce6b8';
@@ -821,6 +907,7 @@
       const sub = lines.reduce((s, x) => s + x.lineHalala, 0);
       const disc = Math.round(sub * discountRate);
       const total = sub - disc;
+      lastTotal = total;
       const senderInput = document.getElementById('sender-iban');
       const sender = senderInput.value
         .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
@@ -993,8 +1080,21 @@
       const st = document.getElementById('receipt-status');
       retryBtn.hidden = true;
       st.textContent = 'جاري إرسال طلبك...';
+      order.coupon ??= couponCode;
+      order.total ??= lastTotal;
+      if (order.coupon && !order.claimed) {
+        try {
+          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/use_coupon', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(authToken && { Authorization: 'Bearer ' + authToken }) }, body: JSON.stringify({ p_code: order.coupon }) });
+          if (!r.ok || (await r.json()) !== true) throw new Error();
+          order.claimed = true;
+        } catch (_) {
+          st.textContent = 'تعذر استخدام الكود. حاول مرة ثانية أو تواصل معنا في الديسكورد.';
+          retryBtn.hidden = false;
+          return;
+        }
+      }
       const form = new FormData();
-      form.append('payload_json', JSON.stringify({ content: order.text.slice(0, 2000), allowed_mentions: { parse: [] } }));
+      form.append('payload_json', JSON.stringify({ content: ((userEmail ? `حساب قوقل: ${userEmail}\n` : '') + order.text).slice(0, 2000), allowed_mentions: { parse: [] } }));
       form.append('files[0]', order.file, order.file.name);
       try {
         const res = await fetch(WEBHOOK_URL, { method: 'POST', body: form });
@@ -1007,6 +1107,7 @@
           body: JSON.stringify({ items: order.items })
         }).then((r) => { if (r.ok) loadSold(); }).catch(() => {});
         pendingOrder = null;
+        if (order.total > 5000 && askCoupon) askCoupon();
       } catch (_) {
         st.textContent = 'ما انرسل الطلب. اضغط إعادة الإرسال، أو انسخ النص وأرسله مع الصورة في الديسكورد.';
         retryBtn.hidden = false;
@@ -1100,6 +1201,56 @@
         send.disabled = false;
       });
     })();
+  </script>
+  <script>
+  // رسائل حلوة للزبون
+  (function () {
+    const box = document.createElement('div');
+    box.setAttribute('role', 'status');
+    box.style.cssText = 'position:fixed; top:calc(84px + env(safe-area-inset-top, 0px)); left:16px; right:16px; max-width:420px; margin:auto; z-index:60; padding:14px 16px; border-radius:16px; background:#6d35c9; color:#fff; font-weight:700; text-align:center; pointer-events:none; opacity:0; transition:opacity .3s';
+    document.body.appendChild(box);
+    let timer;
+    const say = (list) => {
+      box.textContent = list[Math.floor(Math.random() * list.length)];
+      box.style.opacity = '1';
+      clearTimeout(timer);
+      timer = setTimeout(() => { box.style.opacity = '0'; }, 2800);
+    };
+    const receiptShown = () => document.getElementById('receipt-view').style.display === 'block';
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.disabled) return;
+      if (b.dataset.action === 'inc') say(['ليه تحطني بالسلة وما تأكد الطلب؟ 🥺', 'اختيار يجنن، لا تخليني أنتظر بالسلة 😍', 'ذوقك عالي والله ✨']);
+      else if (b.dataset.action === 'buy' || b.id === 'open-checkout-btn') say(['أحلى من يطلبني والله 💜', 'يا هلا بأحلى زبون 🔥', 'باقي خطوة وتصير لك 😎']);
+      else if (b.dataset.action === 'dec') say(['أفا، بتشيلني؟ 💔']);
+      else if (b.id === 'close-modal' && !receiptShown()) say(['وين رايح؟ طلبك ما تأكد 🥲', 'تعال أكد الطلب، لا تزعلني 💜']);
+      else if (b.id === 'confirm-order') setTimeout(() => { if (receiptShown()) say(['كفو! طلبك على الراس 🎉', 'تسلم يا غالي، نورت المتجر 💜']); }, 0);
+    }, true);
+  })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script>
+    if (window.supabase) {
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const btn = document.getElementById('google-btn');
+      const out = document.getElementById('my-code');
+      const showCode = async () => {
+        const { data } = await sb.rpc('my_coupon');
+        out.hidden = !data;
+        out.textContent = data ? `كودك الخاص (خصم 30%): ${data}` : '';
+      };
+      askCoupon = async () => { await sb.rpc('request_coupon'); showCode(); };
+      sb.auth.onAuthStateChange((_, session) => {
+        authToken = session?.access_token || '';
+        userEmail = session?.user?.email || '';
+        btn.textContent = session ? `تسجيل خروج (${userEmail})` : 'التسجيل بحساب قوقل';
+        out.hidden = true;
+        if (session) setTimeout(showCode, 0);
+      });
+      btn.addEventListener('click', () => authToken
+        ? sb.auth.signOut()
+        : sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }));
+    }
   </script>
 </body>
 </html>
