@@ -486,6 +486,10 @@
         <p>أضف للسلة أو اضغط شراء لإتمام الطلب وتوليد إيصال جاهز للديسكورد.</p>
       </div>
       <div class="controls-row">
+        <label style="display:block; width:100%; font-weight:700">💱 اختر عملتك
+          <select id="currency" class="search-input" style="width:100%; margin-top:6px"><option value="SAR">ريال سعودي (SAR)</option><option value="MAD">درهم مغربي (MAD)</option><option value="AED">درهم إماراتي (AED)</option><option value="KWD">دينار كويتي (KWD)</option><option value="QAR">ريال قطري (QAR)</option><option value="BHD">دينار بحريني (BHD)</option><option value="OMR">ريال عماني (OMR)</option><option value="EGP">جنيه مصري (EGP)</option><option value="JOD">دينار أردني (JOD)</option><option value="IQD">دينار عراقي (IQD)</option><option value="DZD">دينار جزائري (DZD)</option><option value="TND">دينار تونسي (TND)</option><option value="LYD">دينار ليبي (LYD)</option><option value="YER">ريال يمني (YER)</option><option value="USD">دولار (USD)</option><option value="EUR">يورو (EUR)</option><option value="GBP">جنيه إسترليني (GBP)</option><option value="TRY">ليرة تركية (TRY)</option></select>
+        </label>
+        <small id="currency-note" style="width:100%; opacity:.65">الأسعار بالعملات الأخرى تقريبية، والدفع بما يعادل السعر بالريال. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">Rates By Exchange Rate API</a></small>
         <input id="search" class="search-input" type="search" placeholder="ابحث عن باقة...">
         <div class="filters" role="group" aria-label="تصفية المنتجات">
           <button class="chip" data-filter="all" aria-pressed="true">الكل</button>
@@ -546,6 +550,7 @@
           <label for="payment-method">طريقة الدفع</label>
           <select id="payment-method">
             <option value="تحويل بنكي / محفظة">تحويل بنكي / محفظة</option>
+            <option value="برق">برق (Barq)</option>
           </select>
         </div>
 
@@ -554,6 +559,12 @@
           <div>رقم الآيبان للتحويل:</div>
           <div><bdi dir="ltr" style="user-select:all; overflow-wrap:anywhere">SA24 7800 0000 0012 8329 8538</bdi></div>
           <button id="copy-iban" class="btn btn-add" type="button" style="margin-top:8px">نسخ الآيبان</button>
+        </div>
+
+        <div class="summary-box" id="barq-box" hidden>
+          <div>حوّل في برق على الرقم:</div>
+          <div><bdi dir="ltr" style="user-select:all">0560622926</bdi></div>
+          <div>من خارج السعودية: <bdi dir="ltr" style="user-select:all">+966560622926</bdi></div>
         </div>
 
         <div class="notice">
@@ -566,7 +577,7 @@
         </div>
 
         <div class="field-group">
-          <label for="sender-iban">الآيبان اللي حوّلت منه</label>
+          <label for="sender-iban" id="sender-label">الآيبان اللي حوّلت منه</label>
           <input id="sender-iban" class="input" type="text" dir="ltr" maxlength="34" placeholder="SA00 0000 0000 0000 0000 0000" autocomplete="off">
           <div id="sender-error" role="alert" style="color:#ff8e9e; font-size:13px"></div>
         </div>
@@ -651,7 +662,13 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(quantities)); } catch (_) {}
     }
 
-    const fmt = (h) => (h / 100).toFixed(2) + ' ر.س';
+    let currency = 'SAR';
+    // أسعار احتياطية تقريبية، تتحدث من الإنترنت لو قدر
+    let rates = { SAR: 1, USD: 0.2667, AED: 0.979, QAR: 0.971, KWD: 0.082, BHD: 0.1003, OMR: 0.1025, JOD: 0.189, MAD: 2.5, EGP: 13, IQD: 349, DZD: 35, TND: 0.78, EUR: 0.23, GBP: 0.2 };
+    const fmt = (h) => {
+      const sar = (h / 100).toFixed(2) + ' ر.س';
+      return currency !== 'SAR' && rates[currency] ? `${sar} (≈ ${(h / 100 * rates[currency]).toFixed(2)} ${currency})` : sar;
+    };
     const cartCount = () => quantities.reduce((a, b) => a + b, 0);
     const cartSubtotal = () => PRODUCTS.reduce((s, p, i) => s + p.priceHalala * quantities[i], 0);
 
@@ -810,8 +827,9 @@
         .replace(/\s/g, '')
         .toUpperCase();
       const senderError = document.getElementById('sender-error');
-      if (!/^SA\d{22}$/.test(sender)) {
-        senderError.textContent = 'اكتب آيبان صحيح: SA وبعدها 22 رقم.';
+      const barq = document.getElementById('payment-method').value === 'برق';
+      if (!(barq ? /^\+?\d{8,15}$/ : /^SA\d{22}$/).test(sender)) {
+        senderError.textContent = barq ? 'اكتب رقم جوال صحيح.' : 'اكتب آيبان صحيح: SA وبعدها 22 رقم.';
         senderInput.focus();
         return;
       }
@@ -825,7 +843,8 @@
         `العميل: ${user}`,
         `طريقة الدفع: ${method}`,
         ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: محمد القيسي', 'الآيبان: SA24 7800 0000 0012 8329 8538'] : []),
-        `آيبان المحوِّل: ${sender}`,
+        ...(method === 'برق' ? ['رقم برق المستلم: 0560622926'] : []),
+        `${method === 'برق' ? 'رقم' : 'آيبان'} المحوِّل: ${sender}`,
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
         `الإجمالي: ${fmt(total)}`
@@ -900,11 +919,37 @@
     renderGrid();
     renderBar();
 
+    // اختيار العملة: للعرض فقط، والسعر الأساسي بالريال
+    (function currencyPicker() {
+      const sel = document.getElementById('currency');
+      try { currency = localStorage.getItem('arc-currency') || 'SAR'; } catch (_) {}
+      sel.value = currency;
+      const redraw = () => { renderGrid(); renderBar(); };
+      sel.addEventListener('change', () => {
+        currency = sel.value;
+        try { localStorage.setItem('arc-currency', currency); } catch (_) {}
+        redraw();
+      });
+      fetch('https://open.er-api.com/v6/latest/SAR')
+        .then((r) => r.json())
+        .then((d) => { if (d.result !== 'success') throw 0; rates = d.rates; redraw(); })
+        .catch(() => { document.getElementById('currency-note').textContent = 'أسعار الصرف تقريبية وقد تكون قديمة، والدفع بما يعادل السعر بالريال.'; });
+    })();
+
     const paySelect = document.getElementById('payment-method');
     const toggleIban = () => {
       document.getElementById('iban-box').hidden = !paySelect.value.startsWith('تحويل');
     };
-    paySelect.addEventListener('change', toggleIban);
+    paySelect.addEventListener('change', () => {
+      const barq = paySelect.value === 'برق';
+      toggleIban();
+      document.getElementById('barq-box').hidden = !barq;
+      document.getElementById('sender-label').textContent = barq ? 'رقم جوالك اللي حوّلت منه في برق' : 'الآيبان اللي حوّلت منه';
+      const f = document.getElementById('sender-iban');
+      f.value = '';
+      f.placeholder = barq ? '+966500000000' : 'SA00 0000 0000 0000 0000 0000';
+      f.dispatchEvent(new Event('input'));
+    });
     toggleIban();
     document.getElementById('copy-iban').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
@@ -924,7 +969,8 @@
         .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
         .replace(/\s/g, '')
         .toUpperCase();
-      confirmBtn.disabled = !/^SA\d{22}$/.test(v) || !proofInput.files.length;
+      const re = document.getElementById('payment-method').value === 'برق' ? /^\+?\d{8,15}$/ : /^SA\d{22}$/;
+      confirmBtn.disabled = !re.test(v) || !proofInput.files.length;
       confirmBtn.style.opacity = confirmBtn.disabled ? '0.45' : '';
     };
     senderField.addEventListener('input', lockConfirm);
