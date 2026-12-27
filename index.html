@@ -481,6 +481,21 @@
     .ticket i b{display:block;height:100%;width:0;background:#ffe9a3;transition:width .4s}
     .ticket small{color:#ffe9a3}
   </style>
+<style>
+.bottom-bar{display:none!important}
+body{padding-bottom:24px!important}
+.st3{display:flex;justify-content:space-between;list-style:none;margin:0;padding:10px 12px;background:var(--bg-elev);border:1px solid var(--card-border);border-radius:16px;font-size:12px;font-weight:700;color:#94a3b8}
+.st3 li:nth-child(-n+2),.modal:has(#receipt-view[style*="block"]) .st3 li{color:#34d399}
+.it{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--card-border);border-radius:18px;margin-bottom:8px}
+.it .pic{width:72px;height:72px;flex:none;overflow:hidden;border-radius:14px;background:#111320}
+.it .pic *{width:100%;height:100%;object-fit:contain}
+.it .info{flex:1;min-width:0;display:grid;gap:4px}
+.it button{padding:0 10px;border:0;border-radius:10px;min-width:32px;height:32px;background:var(--bg-elev);color:var(--text);cursor:pointer;font:700 16px inherit}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pays button{padding:16px 8px;border:2px solid var(--card-border);border-radius:16px;background:var(--bg-elev);color:var(--text);font:700 14px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.pays button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+#payment-method{display:none}
+</style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -512,10 +527,10 @@
           <div class="brand-sub">متجر رقمي سريع</div>
         </div>
       </div>
-      <div class="cart-pill" aria-live="polite">
+      <button type="button" id="cart-btn" class="cart-pill" style="cursor:pointer;color:inherit;font-family:inherit" aria-live="polite">
         <span>السلة</span>
         <b id="count">0</b>
-      </div>
+      </button>
     </div>
   </header>
 
@@ -541,7 +556,7 @@
         <p>أضف للسلة أو اضغط شراء لإتمام الطلب وتوليد إيصال جاهز للديسكورد.</p>
       </div>
       <div class="controls-row">
-        <label style="display:block; width:100%; font-weight:700">💱 اختر عملتك
+        <label style="display:block; width:100%; font-weight:700">اختر عملتك
           <select id="currency" class="search-input" style="width:100%; margin-top:6px"><option value="SAR">ريال سعودي (SAR)</option><option value="MAD">درهم مغربي (MAD)</option><option value="AED">درهم إماراتي (AED)</option><option value="KWD">دينار كويتي (KWD)</option><option value="QAR">ريال قطري (QAR)</option><option value="BHD">دينار بحريني (BHD)</option><option value="OMR">ريال عماني (OMR)</option><option value="EGP">جنيه مصري (EGP)</option><option value="JOD">دينار أردني (JOD)</option><option value="IQD">دينار عراقي (IQD)</option><option value="DZD">دينار جزائري (DZD)</option><option value="TND">دينار تونسي (TND)</option><option value="LYD">دينار ليبي (LYD)</option><option value="YER">ريال يمني (YER)</option><option value="USD">دولار (USD)</option><option value="EUR">يورو (EUR)</option><option value="GBP">جنيه إسترليني (GBP)</option><option value="TRY">ليرة تركية (TRY)</option></select>
         </label>
         <small id="currency-note" style="width:100%; opacity:.65">الأسعار بالعملات الأخرى تقريبية، والدفع بما يعادل السعر بالريال. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">Rates By Exchange Rate API</a></small>
@@ -592,7 +607,7 @@
 
       <div id="checkout-view">
         <div class="summary-box" id="summary-box"></div>
-        <div class="notice" style="color:#ffe9a3;border-color:#ffe9a3;margin:12px 0;font-size:14px">⚠️ قبل ما تدفع وتحوّل، تواصل مع أحد هذي اليوزرات في تيك توك: <b dir="ltr" style="user-select:all">f2x7n0</b> أو <b dir="ltr" style="user-select:all">gexsev</b> وتأكد إنهم متواجدين بالوقت اللي تبي تطلب فيه.</div>
+        <div class="notice" style="color:#ffe9a3;border-color:#ffe9a3;margin:12px 0;font-size:14px">قبل ما تدفع وتحوّل، تواصل مع أحد هذي اليوزرات في تيك توك: <b dir="ltr" style="user-select:all">f2x7n0</b> أو <b dir="ltr" style="user-select:all">gexsev</b> وتأكد إنهم متواجدين بالوقت اللي تبي تطلب فيه.</div>
 
         <div class="field-group">
           <label for="promo-input">كود خصم (مثال: ARC10)</label>
@@ -642,6 +657,8 @@
           <label for="proof-file">صورة إيصال التحويل (مطلوبة)</label>
           <input id="proof-file" class="input" type="file" accept="image/*">
         </div>
+
+        <div class="notice" style="color:#ff8e9e;border-color:#ff8e9e;font-weight:700">لا يوجد استرجاع لأي منتج.</div>
 
         <div class="status" id="checkout-status"></div>
 
@@ -815,6 +832,12 @@
       document.getElementById('modal').classList.add('open');
       if (autoCoupon) autoCoupon();
     }
+
+    // الضغط على السلة يعرض المنتجات، ولو فاضية يودي للمتجر
+    document.getElementById('cart-btn').addEventListener('click', () => {
+      if (cartCount()) openCheckout(null);
+      else document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+    });
 
     function renderSummary() {
       const lines = getOrderLines();
@@ -1222,11 +1245,11 @@
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || b.disabled) return;
-      if (b.dataset.action === 'inc') say(['ليه تحطني بالسلة وما تأكد الطلب؟ 🥺', 'اختيار يجنن، لا تخليني أنتظر بالسلة 😍', 'ذوقك عالي والله ✨']);
-      else if (b.dataset.action === 'buy' || b.id === 'open-checkout-btn') say(['أحلى من يطلبني والله 💜', 'يا هلا بأحلى زبون 🔥', 'باقي خطوة وتصير لك 😎']);
-      else if (b.dataset.action === 'dec') say(['أفا، بتشيلني؟ 💔']);
-      else if (b.id === 'close-modal' && !receiptShown()) say(['وين رايح؟ طلبك ما تأكد 🥲', 'تعال أكد الطلب، لا تزعلني 💜']);
-      else if (b.id === 'confirm-order') setTimeout(() => { if (receiptShown()) say(['كفو! طلبك على الراس 🎉', 'تسلم يا غالي، نورت المتجر 💜']); }, 0);
+      if (b.dataset.action === 'inc') say(['ليه تحطني بالسلة وما تأكد الطلب؟', 'اختيار يجنن، لا تخليني أنتظر بالسلة', 'ذوقك عالي والله']);
+      else if (b.dataset.action === 'buy' || b.id === 'open-checkout-btn') say(['أحلى من يطلبني والله', 'يا هلا بأحلى زبون', 'باقي خطوة وتصير لك']);
+      else if (b.dataset.action === 'dec') say(['أفا، بتشيلني؟']);
+      else if (b.id === 'close-modal' && !receiptShown()) say(['وين رايح؟ طلبك ما تأكد', 'تعال أكد الطلب، لا تزعلني']);
+      else if (b.id === 'confirm-order') setTimeout(() => { if (receiptShown()) say(['كفو! طلبك على الراس', 'تسلم يا غالي، نورت المتجر']); }, 0);
     }, true);
   })();
   </script>
@@ -1271,5 +1294,41 @@
         : sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }));
     }
   </script>
+<script>
+(function () {
+  const sel = document.getElementById('payment-method');
+  const pays = document.createElement('div');
+  pays.className = 'pays';
+  pays.innerHTML = [...sel.options].map((o, i) => `<button type="button" data-v="${o.value}">${i ? 'برق' : 'تحويل آيبان'}</button>`).join('');
+  sel.after(pays);
+  const paint = () => [...pays.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === sel.value));
+  const pick = (v) => { sel.value = v; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); paint(); };
+  pays.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.v); });
+  document.querySelector('.modal-head').insertAdjacentHTML('afterend', '<ol class="st3"><li>1 سلة التسوق</li><li>2 الدفع</li><li>3 تأكيد الطلب</li></ol>');
+  const base = renderSummary;
+  renderSummary = function () {
+    base();
+    const box = document.getElementById('summary-box');
+    box.querySelectorAll('.summary-line:not(.summary-total):not([style])').forEach((x) => x.remove());
+    box.insertAdjacentHTML('afterbegin', getOrderLines().map((x) => {
+      const i = PRODUCTS.findIndex((p) => p.id === x.id);
+      const controls = instantItem === null
+        ? `<div><button type="button" data-c="1" data-i="${i}">+</button> <b>${x.qty}</b> <button type="button" data-c="-1" data-i="${i}">−</button> <button type="button" data-c="0" data-i="${i}" aria-label="حذف" style="vertical-align:middle;color:#ff8e9e"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;display:block;margin:auto"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 001 1h10a1 1 0 001-1l1-13M9 7V4h6v3"/></svg></button></div>`
+        : '';
+      return `<div class="it"><div class="pic">${PRODUCTS[i].svg}</div><div class="info"><b>${x.name}</b>${controls}<b style="color:#34d399">${fmt(x.lineHalala)}</b></div></div>`;
+    }).join(''));
+    pick(sel.value);
+  };
+  document.getElementById('summary-box').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-c]');
+    if (!b) return;
+    e.stopPropagation();
+    const i = Number(b.dataset.i), d = Number(b.dataset.c);
+        updateQty(i, d || -quantities[i]);
+    if (cartCount()) renderSummary();
+    else document.getElementById('modal').classList.remove('open');
+  });
+})();
+</script>
 </body>
 </html>
