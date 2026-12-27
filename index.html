@@ -592,6 +592,7 @@
 
       <div id="checkout-view">
         <div class="summary-box" id="summary-box"></div>
+        <div class="notice" style="color:#ffe9a3;border-color:#ffe9a3;margin:12px 0;font-size:14px">⚠️ قبل ما تدفع وتحوّل، تواصل مع أحد هذي اليوزرات في تيك توك: <b dir="ltr" style="user-select:all">f2x7n0</b> أو <b dir="ltr" style="user-select:all">gexsev</b> وتأكد إنهم متواجدين بالوقت اللي تبي تطلب فيه.</div>
 
         <div class="field-group">
           <label for="promo-input">كود خصم (مثال: ARC10)</label>
@@ -697,7 +698,7 @@
     let filter = 'all';
     let sold = {};
     // طلبات سابقة قبل تشغيل العداد (حقيقية فقط)
-    const PAST = { 'coins-20k': 1, 'coins-50k': 2, 'coins-100k': 2, nebula: 1, divine: 1, astral: 1, jolly: 4, 'sugar-plum': 2, 'size-1000': 1, 'gravity-papaya': 7 };
+    const PAST = {};
     let lastItems = [];
     let query = '';
     let quantities = loadCart();
