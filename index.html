@@ -1018,7 +1018,7 @@
               headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
               body: JSON.stringify({ name, stars, text: text.value.trim() })
             });
-            if (!saved.ok) throw new Error(saved.status);
+            if (!saved.ok) throw new Error(saved.status + ' ' + await saved.text());
             // التنبيه إضافي: لو فشل ما نخلي الزبون يعيد الإرسال
             fetch(WEBHOOK_URL, { method: 'POST', body: form }).catch(() => {});
           } else {
@@ -1029,8 +1029,8 @@
           stars = 0;
           paint();
           status.textContent = 'وصلنا تقييمك، شكرًا لك!';
-        } catch (_) {
-          status.textContent = 'ما انرسل التقييم، حاول مرة ثانية.';
+        } catch (err) {
+          status.textContent = 'ما انرسل التقييم: ' + err.message;
         }
         send.disabled = false;
       });
