@@ -633,6 +633,7 @@ body{padding-bottom:24px!important}
           <button id="copy-iban" class="btn btn-add" type="button" style="margin-top:8px">نسخ الآيبان</button>
         </div>
 
+        <div style="margin:10px 0; font-size:14px">للتحويل الدولي:<br>رقم الحساب: <bdi dir="ltr" style="user-select:all">077100010006083054750</bdi><br>كود السويفت: <bdi dir="ltr" style="user-select:all">RJHISARI</bdi><br>اسم صاحب الحساب: سمير</div>
         <div class="summary-box" id="barq-box" hidden></div>
 
         <div class="notice">
@@ -965,8 +966,8 @@ body{padding-bottom:24px!important}
         .toUpperCase();
       const senderError = document.getElementById('sender-error');
       const barq = document.getElementById('payment-method').value === 'برق';
-      if (!(barq ? /^\+?\d{8,15}$/ : /^SA\d{22}$/).test(sender)) {
-        senderError.textContent = barq ? 'اكتب رقم جوال صحيح.' : 'اكتب آيبان صحيح: SA وبعدها 22 رقم.';
+      if (!(barq ? /^\+?\d{8,15}$/ : /^[A-Z0-9]{8,34}$/).test(sender)) {
+        senderError.textContent = barq ? 'اكتب رقم جوال صحيح.' : 'اكتب الآيبان أو رقم الحساب اللي حوّلت منه.';
         senderInput.focus();
         return;
       }
@@ -991,7 +992,7 @@ body{padding-bottom:24px!important}
         `رقم التواصل: ${custPhone}`,
         `اسمه في اللعبة: ${user}`,
         `طريقة الدفع: ${method}`,
-        ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)'] : []),
+        ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
         `${method === 'برق' ? 'رقم' : 'آيبان'} المحوِّل: ${sender}`,
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
@@ -1117,7 +1118,7 @@ body{padding-bottom:24px!important}
         .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
         .replace(/\s/g, '')
         .toUpperCase();
-      const re = document.getElementById('payment-method').value === 'برق' ? /^\+?\d{8,15}$/ : /^SA\d{22}$/;
+      const re = document.getElementById('payment-method').value === 'برق' ? /^\+?\d{8,15}$/ : /^[A-Z0-9]{8,34}$/;
       confirmBtn.disabled = !re.test(v) || !proofInput.files.length;
       confirmBtn.style.opacity = confirmBtn.disabled ? '0.45' : '';
     };
