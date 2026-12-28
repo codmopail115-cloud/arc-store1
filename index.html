@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script>window.ARC = { texts: [], vip: 0.30, arc10: 0.10 };
+function arcFix(t) { return ARC.texts.reduce((x, [o, n]) => (o ? x.split(o).join(n) : x), String(t)); }</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARC Store — متجر ARC</title>
@@ -948,11 +950,11 @@ body{padding-bottom:24px!important}
         status.style.color = '#ff8e9e';
       } else if (valid) {
         couponCode = code;
-        discountRate = 0.30;
+        discountRate = ARC.vip;
         status.textContent = 'تم تطبيق خصم 30%.';
         status.style.color = '#8ce6b8';
       } else if (code === 'ARC10') {
-        discountRate = 0.10;
+        discountRate = ARC.arc10;
         status.textContent = 'تم تطبيق خصم 10%.';
         status.style.color = '#8ce6b8';
       } else {
@@ -1012,6 +1014,7 @@ body{padding-bottom:24px!important}
         `الإجمالي: ${fmt(total)}`
       ].filter(Boolean).join('\n');
 
+      lastReceipt = arcFix(lastReceipt);
       lastItems = lines.map((x) => ({ id: x.id, qty: x.qty }));
       document.getElementById('receipt-text').textContent = lastReceipt;
       document.getElementById('checkout-view').style.display = 'none';
@@ -1491,6 +1494,163 @@ body:has(.modal-backdrop.open) .wa{display:none}
   document.body.insertAdjacentHTML('beforeend', '<a class="wa" href="https://wa.me/966567203506" target="_blank" rel="noopener" aria-label="واتساب"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M3 21l1.5-5A9 9 0 1 1 8 19.500z"/><path d="M9 8c-1 4 3 8 7 7l.5-2-2.500-1-1 1c-1.500-.5-2.500-1.500-3-3l1-1-1-2z"/></svg></a>');
   const box = document.querySelector('.sec .box');
   if (box) box.insertAdjacentHTML('beforeend', '<p>واتساب: <a style="color:#c9a9ff" href="https://wa.me/966567203506" target="_blank" rel="noopener"><bdi dir="ltr">0567203506</bdi></a></p>');
+})();
+</script>
+<script>
+(() => {
+  const API = SUPABASE_URL + '/rest/v1/store_products';
+  const hidden = new Set();
+  const base = renderGrid;
+  renderGrid = function (...a) {
+    base.apply(this, a);
+    PRODUCTS.forEach((p, i) => { if (hidden.has(p.id)) document.querySelector(`#grid [data-idx="${i}"]`)?.closest('.card')?.remove(); });
+  };
+  const apply = (id, d) => {
+    let p = PRODUCTS.find((x) => x.id === id);
+    if (!p) {
+      if (!d.name) return;
+      p = { id, tag: 'جديد', category: d.category || 'fruit', priceHalala: 0, svg: d.img ? `<img src="${d.img}" width="160" height="160" alt="">` : '' };
+      PRODUCTS.push(p); quantities.push(0);
+    }
+    if (d.name) p.name = d.name;
+    if (d.power != null) p.power = d.power;
+    if (d.tag) p.tag = d.tag;
+    if (d.img) p.svg = `<img src="${d.img}" width="160" height="160" alt="">`;
+    p.priceHalala = d.price;
+    p.oldHalala = d.old > d.price ? d.old : undefined;
+    if (d.max != null) Object.assign(p, { limited: true, max: d.max, taken: 0 });
+    if (String(p.tag).startsWith('بكود ARC10')) p.tag = `بكود ARC10 بـ ${((d.price - Math.round(d.price * ARC.arc10)) / 100)} ر.س`;
+    d.hidden ? hidden.add(id) : hidden.delete(id);
+  };
+  const refresh = () => { quantities = quantities.map((q, i) => Math.min(q, left(PRODUCTS[i]))); saveCart(); renderGrid(); renderBar(); };
+
+  const panel = () => {
+    if (document.getElementById('adm')) return;
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="adm" dir="rtl" style="width:min(94vw,420px);border-radius:14px;padding:16px;background:#1b1230;color:#fff;font:inherit">
+      <h3>إدارة المتجر</h3>
+      <label>المنتج<select id="a-id" style="width:100%"></select></label>
+      <div><label>اسم المنتج<input id="a-name" style="width:100%"></label>
+        <label>القسم<select id="a-cat" style="width:100%"><option value="pets">Pets</option><option value="coins">Coins</option><option value="fruit">Fruit</option><option value="upgrade">تطويرات</option></select></label>
+        <label>الصورة<input id="a-img" type="file" accept="image/*"></label>
+        <label>القوة<input id="a-power" style="width:100%"></label>
+        <label>الشارة<input id="a-tag" style="width:100%"></label></div>
+      <label>السعر (ريال)<input id="a-price" type="number" step="0.01" style="width:100%"></label>
+      <label>السعر قبل الخصم (فاضي = بدون)<input id="a-old" type="number" step="0.01" style="width:100%"></label>
+      <label>المتبقي (فاضي = بدون تغيير، 0 = خلص)<input id="a-qty" type="number" min="0" style="width:100%"></label>
+      <label><input id="a-hide" type="checkbox"> إخفاء المنتج</label>
+      <p id="a-msg" aria-live="polite"></p>
+      <button id="a-save" type="button">حفظ المنتج</button><hr>
+      <h3>النصوص والخصومات</h3>
+      <label>النص الحالي (انسخه مثل ما هو)<input id="t-old" style="width:100%"></label>
+      <label>النص الجديد<input id="t-new" style="width:100%"></label>
+      <label>خصم كود الطلب الثاني %<input id="c-vip" type="number" min="0" max="90"></label><br>
+      <label>خصم كود ARC10 %<input id="c-arc" type="number" min="0" max="90"></label><br>
+      <h3>الألوان وحجم الخط</h3>
+      <div id="c-colors"></div>
+      <label>الحجم %<input id="c-size" type="range" min="80" max="130"></label><br>
+      <button id="c-reset" type="button">رجّع الألوان الأصلية</button>
+      <button id="c-save" type="button">حفظ النصوص والألوان والخصومات</button>
+      <button id="c-undo" type="button">تراجع عن آخر نص</button><br> <button id="a-close" type="button">إغلاق</button></dialog>`);
+    const $ = (x) => document.getElementById(x);
+    const fill = () => {
+      const p = PRODUCTS.find((x) => x.id === $('a-id').value);
+      $('a-name').value = p ? p.name : '';
+      $('a-power').value = p?.power || '';
+      $('a-tag').value = p ? p.tag : '';
+      $('a-img').value = '';
+      $('a-price').value = p ? p.priceHalala / 100 : '';
+      $('a-old').value = p?.oldHalala ? p.oldHalala / 100 : '';
+      $('a-qty').value = '';
+      $('a-hide').checked = !!p && hidden.has(p.id);
+    };
+    const list = () => {
+      $('a-id').replaceChildren(new Option('+ منتج جديد', ''), ...PRODUCTS.map((p) => new Option(p.name, p.id)));
+      fill();
+    };
+    const shrink = async (f) => {
+      const b = await createImageBitmap(f), c = document.createElement('canvas');
+      const k = Math.min(1, 320 / Math.max(b.width, b.height));
+      c.width = b.width * k; c.height = b.height * k;
+      c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+      return c.toDataURL('image/webp', 0.8);
+    };
+    $('a-id').onchange = fill;
+    $('a-close').onclick = () => $('adm').close();
+    $('a-save').onclick = async () => {
+      const say = (t) => { $('a-msg').textContent = t; };
+      if (!authToken) return say('سجّل دخول بقوقل أولاً، ثم افتح رابط الإدارة مرة ثانية.');
+      const p = PRODUCTS.find((x) => x.id === $('a-id').value);
+      const id = p ? p.id : 'new-' + Date.now();
+      const price = Math.round(Number($('a-price').value) * 100);
+      const name = $('a-name').value.replace(/[<>&"'`]/g, '').trim();
+      if (!(price > 0) || !name) return say('اكتب الاسم والسعر.');
+      const q = $('a-qty').value;
+      const d = { price, old: Math.round(Number($('a-old').value) * 100) || null, hidden: $('a-hide').checked,
+        max: q === '' ? saved[id]?.max ?? null : Number(q) + (sold[id] || 0) };
+      say('جاري الحفظ...');
+      try {
+        const file = $('a-img').files[0];
+        const clean = (x) => $(x).value.replace(/[<>&"'`]/g, '').trim();
+        Object.assign(d, { name, power: clean('a-power'), tag: clean('a-tag'), category: p ? p.category : $('a-cat').value, img: file ? await shrink(file) : saved[id]?.img });
+        const r = await fetch(API, { method: 'POST', body: JSON.stringify({ id, data: d }),
+          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + authToken, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' } });
+        if (!r.ok) throw new Error(r.status);
+        saved[id] = d; apply(id, d); refresh(); list(); say('تم الحفظ ✅');
+      } catch (_) { say('ما انحفظ. تأكد إنك داخل بإيميل صاحب المتجر وإنك شغلت ملف SQL.'); }
+    };
+    $('c-vip').value = Math.round(ARC.vip * 100);
+    $('c-arc').value = Math.round(ARC.arc10 * 100);
+    const saveCfg = async (texts) => {
+      const d = { texts, colors: ARC.colors || {}, size: ARC.size || 100, vip: Number($('c-vip').value) / 100, arc10: Number($('c-arc').value) / 100 };
+      const ok = authToken && d.vip >= 0 && d.vip <= 0.9 && d.arc10 >= 0 && d.arc10 <= 0.9 && (await fetch(API, { method: 'POST', body: JSON.stringify({ id: '_cfg', data: d }),
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + authToken, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' } })).ok;
+      $('a-msg').textContent = ok ? 'تم الحفظ ✅' : 'ما انحفظ، تأكد من تسجيل الدخول.';
+      if (ok) location.reload();
+    };
+    [['--bg', 'الخلفية'], ['--text', 'الكلام'], ['--muted', 'الكلام الخفيف'], ['--accent', 'اللون المميز'], ['--card', 'البطاقات'], ['--success', 'أزرار الشراء']].forEach(([k, label]) => {
+      const l = document.createElement('label'), c = document.createElement('input');
+      c.type = 'color';
+      c.value = ARC.colors?.[k] || getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+      c.oninput = () => { ARC.colors = { ...ARC.colors, [k]: c.value }; paint(); };
+      l.append(label + ' ', c);
+      $('c-colors').append(l, document.createElement('br'));
+    });
+    $('c-size').value = ARC.size || 100;
+    $('c-size').oninput = () => { ARC.size = Number($('c-size').value); paint(); };
+    $('c-reset').onclick = () => { ARC.colors = {}; ARC.size = 100; saveCfg(ARC.texts); };
+    $('c-save').onclick = () => saveCfg([...ARC.texts, ...($('t-old').value ? [[$('t-old').value, $('t-new').value]] : [])]);
+    $('c-undo').onclick = () => saveCfg(ARC.texts.slice(0, -1));
+    list();
+    $('adm').showModal();
+  };
+
+  const saved = {};
+  const paint = () => {
+    Object.entries(ARC.colors || {}).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+    document.body.style.zoom = ARC.size ? ARC.size / 100 : '';
+  };
+  const done = new WeakMap();
+  function sweep(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = root.nodeType === 3 ? root : w.nextNode(); n; n = w.nextNode()) {
+      if (done.get(n) === n.nodeValue || n.parentElement?.closest('script,style,#adm')) continue;
+      const v = arcFix(n.nodeValue);
+      done.set(n, v);
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+  }
+  new MutationObserver((ms) => ms.forEach((m) => (m.type === 'characterData' ? [m.target] : [...m.addedNodes]).forEach(sweep)))
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  const copy = navigator.clipboard?.writeText.bind(navigator.clipboard);
+  if (copy) navigator.clipboard.writeText = (t) => copy(arcFix(t));
+  fetch(API + '?select=id,data', { headers: { apikey: SUPABASE_KEY } })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => { rows.sort((x) => (x.id === '_cfg' ? -1 : 1)).forEach((x) => {
+      if (x.id === '_cfg') { Object.assign(ARC, x.data); paint(); return; }
+      saved[x.id] = x.data; apply(x.id, x.data); }); refresh(); sweep(document.body); })
+    .catch(() => {})
+    .finally(() => { if (location.hash === '#manage') panel(); });
+  addEventListener('hashchange', () => { if (location.hash === '#manage') panel(); });
 })();
 </script>
 </body>
