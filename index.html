@@ -1655,15 +1655,19 @@ body:has(.modal-backdrop.open) .wa{display:none}
     .catch(() => {})
     .finally(() => setInterval(gear, 1500));
   async function gear() {
-    // الزر يظهر لصاحب المتجر بس
-    if (!userEmail || document.getElementById('gear')) return;
-    const x = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(userEmail.toLowerCase()));
-    if ([...new Uint8Array(x)].map((n) => n.toString(16).padStart(2, '0')).join('') !== '667ccc3789974a208baa34773c53a94f55edb8c93a79be0935f288ec34e41582' || document.getElementById('gear')) return;
+    // زر الإدارة يظهر في الشريط السفلي لصاحب المتجر بس
+    let owner = false;
+    if (userEmail) {
+      const x = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(userEmail.toLowerCase()));
+      owner = [...new Uint8Array(x)].map((n) => n.toString(16).padStart(2, '0')).join('') === '667ccc3789974a208baa34773c53a94f55edb8c93a79be0935f288ec34e41582';
+    }
+    const old = document.getElementById('gear');
+    if (!owner) { old?.remove(); document.getElementById('adm')?.remove(); return; }
+    if (old) return;
     const b = document.createElement('button');
-    b.id = 'gear'; b.type = 'button'; b.textContent = '⚙️ إدارة';
-    b.style.cssText = 'position:fixed; top:10px; left:10px; z-index:999; padding:10px 14px; border:0; border-radius:20px; background:#6d35c9; color:#fff; font:inherit';
+    b.id = 'gear'; b.type = 'button'; b.textContent = '⚙️ الإدارة';
     b.onclick = panel;
-    document.body.append(b);
+    document.querySelector('.nav').append(b);
   }
 })();
 </script>
