@@ -550,7 +550,7 @@ body{padding-bottom:24px!important}
       <ol class="steps"><li>اختر باقتك</li><li>حوّل بنكي</li><li>ارفع الإيصال وأكّد</li></ol>
     </section>
 
-    <p style="margin:12px auto;max-width:520px;padding:14px 16px;border-radius:16px;background:#6d35c9;color:#fff;font-weight:700;text-align:center">🎁 اطلب أول مرة بأكثر من 50 ريال، وخذ كود خصم 30% لطلبك الجاي<br><small>الخصم مرة وحدة على المنتجات اللي فوق 50 ريال، ولازم تسجل بقوقل</small></p>
+    <p style="margin:12px auto;max-width:520px;padding:14px 16px;border-radius:16px;background:#6d35c9;color:#fff;font-weight:700;text-align:center">🎁 اطلب أول مرة بأكثر من 50 ريال، وخذ كود خصم 30% لطلبك الجاي<br><small>الخصم مرة وحدة على كل الطلب إذا مجموعه فوق 50 ريال، ولازم تسجل بقوقل</small></p>
 <section class="toolbar" id="shop">
       <div>
         <h1>المنتجات والباقات</h1>
@@ -870,7 +870,7 @@ body{padding-bottom:24px!important}
       else document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
     });
 
-    const vipBase = (lines) => lines.reduce((t, x) => t + (x.lineHalala / x.qty > 5000 ? x.lineHalala : 0), 0);
+    const vipBase = (lines) => { const t = lines.reduce((a, x) => a + x.lineHalala, 0); return t > 5000 ? t : 0; };
 
     function renderSummary() {
       const lines = getOrderLines();
@@ -944,7 +944,7 @@ body{padding-bottom:24px!important}
       }
       if (valid && !vipBase(getOrderLines())) {
         discountRate = 0;
-        status.textContent = 'الكود للمنتجات اللي سعرها فوق 50 ريال فقط.';
+        status.textContent = 'الكود للطلبات اللي مجموعها فوق 50 ريال.';
         status.style.color = '#ff8e9e';
       } else if (valid) {
         couponCode = code;
@@ -1313,7 +1313,7 @@ body{padding-bottom:24px!important}
       const showCode = async () => {
         const { data } = await sb.rpc('my_coupon');
         out.hidden = !data;
-        out.textContent = data ? `كودك الخاص (خصم 30% على المنتجات فوق 50 ريال، مرة وحدة): ${data}` : '';
+        out.textContent = data ? `كودك الخاص (خصم 30% على الطلب اللي فوق 50 ريال، مرة وحدة): ${data}` : '';
       };
       askCoupon = async () => {
         const st = document.getElementById('receipt-status');
@@ -1321,7 +1321,7 @@ body{padding-bottom:24px!important}
         await sb.rpc('request_coupon');
         const { data } = await sb.rpc('my_coupon');
         showCode();
-        if (data) st.append(` 🎁 كفو! كودك لطلبك الجاي (خصم 30% على المنتجات فوق 50 ريال، مرة وحدة): ${data}`);
+        if (data) st.append(` 🎁 كفو! كودك لطلبك الجاي (خصم 30% على الطلب اللي فوق 50 ريال، مرة وحدة): ${data}`);
       };
       autoCoupon = async () => {
         const sum = getOrderLines().reduce((t, x) => t + x.lineHalala, 0);
@@ -1337,7 +1337,7 @@ body{padding-bottom:24px!important}
         copy.style.marginInlineStart = '8px';
         copy.onclick = () => navigator.clipboard.writeText(data).then(() => { copy.textContent = 'انتسخ'; });
         note.style.color = '#ffe9a3';
-        note.replaceChildren(`كودك الخاص (خصم 30% على المنتجات فوق 50 ريال، مرة وحدة): ${data}`, copy);
+        note.replaceChildren(`كودك الخاص (خصم 30% على الطلب اللي فوق 50 ريال، مرة وحدة): ${data}`, copy);
       };
       sb.auth.onAuthStateChange((_, session) => {
         authToken = session?.access_token || '';
