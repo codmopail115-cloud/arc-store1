@@ -637,13 +637,13 @@ body{padding-bottom:24px!important}
         </div>
 
         <div class="summary-box" id="iban-box" hidden>
-          <div>اسم صاحب الحساب: <b>سمير</b></div>
+          <div>اسم صاحب الحساب: <b>سمير زكي حسن تازي</b></div>
           <div>رقم الآيبان للتحويل:</div>
           <div><bdi dir="ltr" style="user-select:all; overflow-wrap:anywhere">SA45 8000 0869 6080 1305 4750</bdi></div>
           <button id="copy-iban" class="btn btn-add" type="button" style="margin-top:8px">نسخ الآيبان</button>
         </div>
 
-        <div style="margin:10px 0; font-size:14px">للتحويل الدولي:<br>رقم الحساب: <bdi dir="ltr" style="user-select:all">077100010006083054750</bdi><br>كود السويفت: <bdi dir="ltr" style="user-select:all">RJHISARI</bdi><br>اسم صاحب الحساب: سمير</div>
+        <div style="margin:10px 0; font-size:14px">للتحويل الدولي:<br>رقم الحساب: <bdi dir="ltr" style="user-select:all">077100010006083054750</bdi><br>كود السويفت: <bdi dir="ltr" style="user-select:all">RJHISARI</bdi><br>اسم صاحب الحساب: سمير زكي حسن تازي</div>
         <div class="summary-box" id="qaisi-box" hidden><div>أو حوّل على حساب محمد القيسي:</div><div><bdi dir="ltr" style="user-select:all">SA24 7800 0000 0012 8329 8538</bdi></div></div>
         <div class="summary-box" id="barq-box" hidden></div>
 
@@ -1003,7 +1003,7 @@ body{padding-bottom:24px!important}
         `رقم التواصل: ${custPhone}`,
         `اسمه في اللعبة: ${user}`,
         `طريقة الدفع: ${method}`,
-        ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
+        ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير زكي حسن تازي', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
         ...(window.ARC_QAISI && method.startsWith('تحويل') ? ['أو حساب محمد القيسي: SA24 7800 0000 0012 8329 8538'] : []),
         ...(method === 'برق' ? ['رقم برق المستلم: 0560622926'] : []),
         `${method === 'برق' ? 'رقم' : 'آيبان'} المحوِّل: ${sender}`,
