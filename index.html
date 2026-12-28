@@ -624,6 +624,16 @@ body{padding-bottom:24px!important}
           <select id="payment-method">
             <option value="تحويل بنكي / محفظة">تحويل بنكي / محفظة</option>
           </select>
+          <script>
+            window.ARC_QAISI = Date.now() >= Date.parse('2026-12-28T09:00:00+03:00');
+            if (window.ARC_QAISI) {
+              document.getElementById('payment-method').add(new Option('برق (Barq)', 'برق'));
+              document.addEventListener('DOMContentLoaded', () => {
+                document.getElementById('barq-box').innerHTML = '<div>حوّل في برق على الرقم:</div><div><bdi dir="ltr" style="user-select:all">0560622926</bdi></div><div>من خارج السعودية: <bdi dir="ltr" style="user-select:all">+966560622926</bdi></div>';
+                document.getElementById('qaisi-box').hidden = false;
+              });
+            }
+          </script>
         </div>
 
         <div class="summary-box" id="iban-box" hidden>
@@ -634,6 +644,7 @@ body{padding-bottom:24px!important}
         </div>
 
         <div style="margin:10px 0; font-size:14px">للتحويل الدولي:<br>رقم الحساب: <bdi dir="ltr" style="user-select:all">077100010006083054750</bdi><br>كود السويفت: <bdi dir="ltr" style="user-select:all">RJHISARI</bdi><br>اسم صاحب الحساب: سمير</div>
+        <div class="summary-box" id="qaisi-box" hidden><div>أو حوّل على حساب محمد القيسي:</div><div><bdi dir="ltr" style="user-select:all">SA24 7800 0000 0012 8329 8538</bdi></div></div>
         <div class="summary-box" id="barq-box" hidden></div>
 
         <div class="notice">
@@ -993,6 +1004,8 @@ body{padding-bottom:24px!important}
         `اسمه في اللعبة: ${user}`,
         `طريقة الدفع: ${method}`,
         ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
+        ...(window.ARC_QAISI && method.startsWith('تحويل') ? ['أو حساب محمد القيسي: SA24 7800 0000 0012 8329 8538'] : []),
+        ...(method === 'برق' ? ['رقم برق المستلم: 0560622926'] : []),
         `${method === 'برق' ? 'رقم' : 'آيبان'} المحوِّل: ${sender}`,
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
@@ -1093,6 +1106,7 @@ body{padding-bottom:24px!important}
       const barq = paySelect.value === 'برق';
       toggleIban();
       document.getElementById('barq-box').hidden = !barq;
+      document.getElementById('qaisi-box').hidden = !window.ARC_QAISI || barq;
       document.getElementById('sender-label').textContent = barq ? 'رقم جوالك اللي حوّلت منه في برق' : 'الآيبان اللي حوّلت منه';
       const f = document.getElementById('sender-iban');
       f.value = '';
