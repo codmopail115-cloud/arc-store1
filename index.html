@@ -631,7 +631,7 @@ body{padding-bottom:24px!important}
             if (window.ARC_QAISI) {
               document.getElementById('payment-method').add(new Option('برق (Barq)', 'برق'));
               document.addEventListener('DOMContentLoaded', () => {
-                document.getElementById('barq-box').innerHTML = '<div>حوّل في برق على الرقم:</div><div><bdi dir="ltr" style="user-select:all">0560622926</bdi></div><div>من خارج السعودية: <bdi dir="ltr" style="user-select:all">+966560622926</bdi></div>';
+                document.getElementById('barq-box').innerHTML = '<div>حوّل في برق على الرقم:</div><div><bdi dir="ltr" style="user-select:all">0555959706</bdi></div><div>من خارج السعودية: <bdi dir="ltr" style="user-select:all">+966555959706</bdi></div>';
                 document.getElementById('qaisi-box').hidden = false;
               });
             }
@@ -1007,7 +1007,7 @@ body{padding-bottom:24px!important}
         `طريقة الدفع: ${method}`,
         ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير زكي حسن تازي', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
         ...(window.ARC_QAISI && method.startsWith('تحويل') ? ['أو حساب محمد القيسي: SA24 7800 0000 0012 8329 8538'] : []),
-        ...(method === 'برق' ? ['رقم برق المستلم: 0560622926'] : []),
+        ...(method === 'برق' ? ['رقم برق المستلم: 0555959706'] : []),
         `${method === 'برق' ? 'رقم' : 'آيبان'} المحوِّل: ${sender}`,
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
