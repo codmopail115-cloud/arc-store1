@@ -625,6 +625,7 @@ body{padding-bottom:24px!important}
           <label for="payment-method">طريقة الدفع</label>
           <select id="payment-method">
             <option value="تحويل بنكي / محفظة">تحويل بنكي / محفظة</option>
+            <option value="فيزا">تحويل دولي (فيزا)</option>
           </select>
           <script>
             window.ARC_QAISI = Date.now() >= Date.parse('2026-12-28T09:00:00+03:00');
@@ -648,6 +649,7 @@ body{padding-bottom:24px!important}
         <div style="margin:10px 0; font-size:14px">للتحويل الدولي:<br>رقم الحساب: <bdi dir="ltr" style="user-select:all">077100010006083054750</bdi><br>كود السويفت: <bdi dir="ltr" style="user-select:all">RJHISARI</bdi><br>اسم صاحب الحساب: سمير زكي حسن تازي</div>
         <div class="summary-box" id="qaisi-box" hidden><div>أو حوّل على حساب محمد القيسي:</div><div><bdi dir="ltr" style="user-select:all">SA24 7800 0000 0012 8329 8538</bdi></div></div>
         <div class="summary-box" id="barq-box" hidden></div>
+        <div class="summary-box" id="visa-box" hidden><div>التحويل الدولي إلى بطاقة فيزا</div><div>اسم المستلم: <b>محمد القيسي</b></div><div>تواصل معنا قبل التحويل لاستلام بيانات البطاقة، ثم أرفق صورة الإيصال.</div></div>
 
         <div class="notice">
           لأمانك: لا يُطلب إدخال رقم البطاقة أو CVV داخل الصفحة؛ الدفع بالتحويل البنكي.
@@ -978,7 +980,7 @@ body{padding-bottom:24px!important}
         .replace(/\s/g, '')
         .toUpperCase();
       const senderError = document.getElementById('sender-error');
-      const barq = document.getElementById('payment-method').value === 'برق';
+      const barq = ['برق', 'فيزا'].includes(document.getElementById('payment-method').value);
       if (!(barq ? /^\+?\d{8,15}$/ : /^[A-Z0-9]{8,34}$/).test(sender)) {
         senderError.textContent = barq ? 'اكتب رقم جوال صحيح.' : 'اكتب الآيبان أو رقم الحساب اللي حوّلت منه.';
         senderInput.focus();
@@ -1008,7 +1010,7 @@ body{padding-bottom:24px!important}
         ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير زكي حسن تازي', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
         ...(window.ARC_QAISI && method.startsWith('تحويل') ? ['أو حساب محمد القيسي: SA24 7800 0000 0012 8329 8538'] : []),
         ...(method === 'برق' ? ['رقم برق المستلم: 0555959706'] : []),
-        `${method === 'برق' ? 'رقم' : 'آيبان'} المحوِّل: ${sender}`,
+        `${method === 'برق' ? 'رقم' : method === 'فيزا' ? 'جوال' : 'آيبان'} المحوِّل: ${sender}`,
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
         `الإجمالي: ${fmt(total)}`
@@ -1107,13 +1109,15 @@ body{padding-bottom:24px!important}
     };
     paySelect.addEventListener('change', () => {
       const barq = paySelect.value === 'برق';
+      const visa = paySelect.value === 'فيزا';
       toggleIban();
       document.getElementById('barq-box').hidden = !barq;
-      document.getElementById('qaisi-box').hidden = !window.ARC_QAISI || barq;
-      document.getElementById('sender-label').textContent = barq ? 'رقم جوالك اللي حوّلت منه في برق' : 'الآيبان اللي حوّلت منه';
+      document.getElementById('qaisi-box').hidden = !window.ARC_QAISI || barq || visa;
+      document.getElementById('visa-box').hidden = !visa;
+      document.getElementById('sender-label').textContent = barq ? 'رقم جوالك اللي حوّلت منه في برق' : visa ? 'رقم جوالك' : 'الآيبان اللي حوّلت منه';
       const f = document.getElementById('sender-iban');
       f.value = '';
-      f.placeholder = barq ? '+966500000000' : 'SA00 0000 0000 0000 0000 0000';
+      f.placeholder = barq || visa ? '+966500000000' : 'SA00 0000 0000 0000 0000 0000';
       f.dispatchEvent(new Event('input'));
     });
     toggleIban();
@@ -1135,7 +1139,7 @@ body{padding-bottom:24px!important}
         .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
         .replace(/\s/g, '')
         .toUpperCase();
-      const re = document.getElementById('payment-method').value === 'برق' ? /^\+?\d{8,15}$/ : /^[A-Z0-9]{8,34}$/;
+      const re = ['برق', 'فيزا'].includes(document.getElementById('payment-method').value) ? /^\+?\d{8,15}$/ : /^[A-Z0-9]{8,34}$/;
       confirmBtn.disabled = !re.test(v) || !proofInput.files.length;
       confirmBtn.style.opacity = confirmBtn.disabled ? '0.45' : '';
     };
@@ -1359,7 +1363,7 @@ body{padding-bottom:24px!important}
   const sel = document.getElementById('payment-method');
   const pays = document.createElement('div');
   pays.className = 'pays';
-  pays.innerHTML = [...sel.options].map((o, i) => `<button type="button" data-v="${o.value}">${i ? 'برق' : 'تحويل آيبان'}</button>`).join('');
+  pays.innerHTML = [...sel.options].map((o, i) => `<button type="button" data-v="${o.value}">${o.value === 'برق' ? 'برق' : o.value === 'فيزا' ? 'فيزا' : 'تحويل آيبان'}</button>`).join('');
   sel.after(pays);
   const paint = () => [...pays.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === sel.value));
   const pick = (v) => { sel.value = v; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); paint(); };
