@@ -639,6 +639,8 @@ body{padding-bottom:24px!important}
           </script>
         </div>
 
+        <div class="summary-box" id="qaisi-box" hidden><div>حوّل على حساب محمد القيسي:</div><div><bdi dir="ltr" style="user-select:all">SA24 7800 0000 0012 8329 8538</bdi></div></div>
+        <div class="summary-box" id="visa-box" hidden><div>التحويل الدولي إلى بطاقة فيزا</div><div>اسم المستلم: <b>محمد القيسي</b></div><div>رقم الآيبان: <bdi dir="ltr" style="user-select:all; overflow-wrap:anywhere">SA24 7800 0000 0012 8329 8538</bdi></div><div>حوّل على الآيبان، ثم أرفق صورة الإيصال.</div></div>
         <div class="summary-box" id="iban-box" hidden>
           <div>اسم صاحب الحساب: <b>سمير زكي حسن تازي</b></div>
           <div>رقم الآيبان للتحويل:</div>
@@ -647,9 +649,7 @@ body{padding-bottom:24px!important}
         </div>
 
         <div style="margin:10px 0; font-size:14px">للتحويل الدولي:<br>رقم الحساب: <bdi dir="ltr" style="user-select:all">077100010006083054750</bdi><br>كود السويفت: <bdi dir="ltr" style="user-select:all">RJHISARI</bdi><br>اسم صاحب الحساب: سمير زكي حسن تازي</div>
-        <div class="summary-box" id="qaisi-box" hidden><div>أو حوّل على حساب محمد القيسي:</div><div><bdi dir="ltr" style="user-select:all">SA24 7800 0000 0012 8329 8538</bdi></div></div>
         <div class="summary-box" id="barq-box" hidden></div>
-        <div class="summary-box" id="visa-box" hidden><div>التحويل الدولي إلى بطاقة فيزا</div><div>اسم المستلم: <b>محمد القيسي</b></div><div>تواصل معنا قبل التحويل لاستلام بيانات البطاقة، ثم أرفق صورة الإيصال.</div></div>
 
         <div class="notice">
           لأمانك: لا يُطلب إدخال رقم البطاقة أو CVV داخل الصفحة؛ الدفع بالتحويل البنكي.
@@ -1007,9 +1007,10 @@ body{padding-bottom:24px!important}
         `رقم التواصل: ${custPhone}`,
         `اسمه في اللعبة: ${user}`,
         `طريقة الدفع: ${method}`,
-        ...(method.startsWith('تحويل') ? ['اسم صاحب الحساب: سمير زكي حسن تازي', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
-        ...(window.ARC_QAISI && method.startsWith('تحويل') ? ['أو حساب محمد القيسي: SA24 7800 0000 0012 8329 8538'] : []),
+        ...(window.ARC_QAISI && method.startsWith('تحويل') ? ['حساب محمد القيسي: SA24 7800 0000 0012 8329 8538'] : []),
+        ...(method.startsWith('تحويل') ? ['أو: اسم صاحب الحساب: سمير زكي حسن تازي', 'الآيبان: SA45 8000 0869 6080 1305 4750', 'البنك: الراجحي (RJHISARI)', 'رقم الحساب: 077100010006083054750'] : []),
         ...(method === 'برق' ? ['رقم برق المستلم: 0555959706'] : []),
+        ...(method === 'فيزا' ? ['اسم المستلم: محمد القيسي', 'الآيبان: SA24 7800 0000 0012 8329 8538'] : []),
         `${method === 'برق' ? 'رقم' : method === 'فيزا' ? 'جوال' : 'آيبان'} المحوِّل: ${sender}`,
         ...lines.map((x) => `• ${x.name} × ${x.qty} (${fmt(x.lineHalala)})`),
         disc > 0 ? `الخصم: −${fmt(disc)}` : null,
